@@ -1,0 +1,42 @@
+# .github/workflows/pre-test.yml
+
+name: Pre-Test & AI Quality Gate
+
+on:
+  pull_request:
+    branches: [ main ] # Trigger on any PR targeting the 'main' branch
+
+jobs:
+  pre_flight_checks:
+    runs-on: ubuntu-latest
+
+    steps:
+    # 1. Checkout the code from the PR branch
+    - name: Checkout Code
+      uses: actions/checkout@v4
+
+    # 2. Setup Python environment
+    - name: Set up Python
+      uses: actions/setup-python@v4
+      with:
+        python-version: '3.x'
+
+    # 3. Install necessary dependencies (for tests & AI script)
+    - name: Install Dependencies
+      run: |
+        python -m pip install --upgrade pip
+        # No project-specific requirements in this example, but you'd use:
+        # pip install -r requirements.txt 
+
+    # --- AUTOMATED PRE-TESTS ---
+    - name: Run Unit Tests (Fast Feedback)
+      run: |
+        python -m unittest tests/test_logic.py
+      # If unit tests fail, this step fails, and the pipeline stops.
+
+    # --- AI-DRIVEN QUALITY GATE ---
+    - name: AI Code Quality Review
+      run: |
+        python ai-review-script.py
+      # If the AI script finds a "critical" issue (Exit code 1), this step fails, 
+      # and the PR cannot be merged.
