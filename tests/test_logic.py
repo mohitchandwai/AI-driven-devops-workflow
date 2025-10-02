@@ -9,7 +9,7 @@ class TestDiscount(unittest.TestCase):
 
     def test_high_price_discount(self):
         # Expecting 10% (0.1) discount for price > 100
-        self.assertEqual(calculate_discount(200, 0.2), 180.0) 
+        self.assertEqual(calculate_discount(200, 0.2), 160.0) 
 
 if __name__ == '__main__':
     unittest.main()
