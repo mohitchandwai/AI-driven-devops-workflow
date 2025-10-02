@@ -1,25 +1,34 @@
-# ai-review-script.py
+# ai-review-script.py (True AI Simulator)
 import sys
-import os
+import json
 
-print("--- AI Code Review Initiated ---")
+REPORT_FILE = 'ai_analysis_report.json'
 
-# Simulate checking a specific file for a known quality issue
-target_file = 'app/logic.py'
+print("--- AI Code Review Initiated (Reading External Analysis) ---")
 
-if not os.path.exists(target_file):
-    print(f"ERROR: Target file {target_file} not found.")
+try:
+    with open(REPORT_FILE, 'r') as f:
+        report = json.load(f)
+except FileNotFoundError:
+    print(f"ERROR: AI report file '{REPORT_FILE}' not found.")
+    sys.exit(1)
+except json.JSONDecodeError:
+    print(f"ERROR: Failed to parse JSON report in '{REPORT_FILE}'.")
     sys.exit(1)
 
-with open(target_file, 'r') as f:
-    content = f.read()
+status = report.get('status', 'PASS')
+severity = report.get('severity', 'LOW')
+details = report.get('details', 'No critical issues found.')
 
-# AI Check: Look for the hardcoded '0.1' in the 'price > 100' block
-if "final_price = price - (price * 0.1)" in content:
-    print("AI FLAG: High-severity style/logic issue found: Hardcoded '0.1' value detected for >100 price logic.")
-    print("AI RATING: CRITICAL - FAILING BUILD.")
-    # Exit code 1 immediately fails the CI pipeline step
+print(f"AI STATUS: {status} | SEVERITY: {severity}")
+print(f"Details: {details}")
+print("-" * 30)
+
+
+# CRITICAL AI GATE: If the AI flags a Critical or High issue, fail the build.
+if status == "FAIL" and severity in ["CRITICAL", "HIGH"]:
+    print("AI RATING: CRITICAL - FAILING BUILD due to high-severity issue identified by AI model.")
     sys.exit(1) 
 else:
-    print("AI RATING: PASS. No critical issues detected in modified code.")
-    sys.exit(0) # Exit code 0 means success
+    print("AI RATING: PASS. Issues found are below the critical threshold.")
+    sys.exit(0)
