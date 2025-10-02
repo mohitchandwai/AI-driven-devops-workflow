@@ -3,8 +3,16 @@
 name: Pre-Test & AI Quality Gate
 
 on:
+  # Trigger when a Pull Request is opened or updated targeting 'main'
   pull_request:
-    branches: [ main ] # Trigger on any PR targeting the 'main' branch
+    branches: [ main ] 
+  
+  # Trigger when code is pushed directly to the 'main' branch OR any branch
+  push:
+    branches:
+      - main
+      - 'feature/**' # Runs on any branch starting with 'feature/'
+
 
 jobs:
   pre_flight_checks:
